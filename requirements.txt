@@ -28,3 +28,8 @@ edge-tts>=7.0
 
 # Local OCR fallback for in-frame text when the vision provider refuses frames.
 rapidocr-onnxruntime>=1.4,<2
+
+# Pin ORT below 1.20: onnxruntime 1.31 / 1.32 die with an access violation
+# (0xC0000005) at import time on this Windows + Anaconda Python 3.11.5 combo and
+# take rapidocr-onnxruntime down with them. 1.19.2 imports and runs here.
+onnxruntime>=1.17,<1.20
