@@ -15,6 +15,8 @@ pip-install-*/
 .publish-tmp/
 .review-runs/
 .pipeline-deps/
+.pipeline-deps.new/
+.pipeline-deps.bak-*/
 .tts-regen/
 .review-root
 *.log

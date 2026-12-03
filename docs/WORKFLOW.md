@@ -19,7 +19,29 @@
 | 5 | `plot` | 理解视频剧情 | 内容理解 | `05-plot.md` | 网关 + `plot_card.py` |
 | 6 | `copy` | 生成解说文案 | 文案生成 | `06-copy.md` | 网关 + `script_spec.py` |
 
-定义在 `pipeline/review_flow.py:50`（`STAGES`）、实现映射在同文件 `STAGE_IMPL`。
+定义在 `pipeline/review_flow.py:53`（`STAGES`）、实现映射在同文件 `STAGE_IMPL`。
+
+## 剧情接地与逐句取证（2026-12-03 合入 PR #1 / #2）
+
+第 4、5、6 步不再是「按进度摊素材 + 一把写稿」，而是共用 `pipeline/story_evidence.py`：
+
+```
+observe()              每个场景留 源文件 + 集内时间 + 全片时间 + 连续三帧观察 + 同期对白
+synopsis()             全片材料分批整理 → 合并成梗概（长剧保留首尾节拍）
+sentence_map()         最终解说逐句在**所有集**检索候选镜头，每句要引用画面观察或对白
+resolve_references()   指代消解；speech_attributions() 说话人/转述归属
+review_story_arc()     剧情弧核对（起因 → 转折 → 结局动机）
+require_matches()      出片前硬门禁：缺证据的句子直接报「请改稿或指定镜头」
+```
+
+- 新增产物 `story_context.json`（第 5 步写出：`{plot, scenes, sources}`），两条流水线共用。
+  第 6 步另出 `06-copy.json`、`06-plan.json`；第 7 步 `07-bgm.json`。
+- 缺证据的句子在面板上显示「待确认 · 未找到支持这句话的镜头」，来源标注
+  画面证据 / 对白证据 / 手选画面；改稿或手动指定镜头后旧匹配失效、重新检索。
+- 自动出片（`runner.py`）同样走 `prepare_project_story()`，配音前校验证据，
+  不通过就中止并报句号——不再「配错也照出片」。
+- 视觉服务明确拒答的镜头走 RapidOCR 本地读画内文字（`rapidocr-onnxruntime`，懒加载）。
+- 老 run 没有 `story_context.json`：重跑第 5 步（`plot`）即可接上新链路。
 
 ## 后端动作（CLI 等价物）
 
