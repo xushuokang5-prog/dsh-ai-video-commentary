@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -17,6 +18,29 @@ import voice_clone
 
 
 class ReviewPipelineTests(unittest.TestCase):
+    def test_malformed_model_json_is_requested_again_without_changing_evidence_quotes(self):
+        with patch.object(review_flow, "llm_chat", side_effect=['{"line": “坏”}', '{"line":"她说“好”"}']) as chat:
+            self.assertEqual(review_flow.llm_json("提取原文"), {"line": "她说“好”"})
+        self.assertEqual(chat.call_count, 2)
+
+    def test_burned_title_uses_project_metadata_before_the_folder_name(self):
+        self.assertEqual(runner.resolve_drama_title({}, self.out, project_name="海岛来信"), "《海岛来信》")
+        self.assertEqual(runner.resolve_drama_title({"dramaTitle": "手设片名"}, self.out, project_name="海岛来信"),
+                         "《手设片名》")
+
+    def test_explicit_review_root_wins_and_existing_runs_stay_in_place(self):
+        old, new = self.root / "old", self.root / "new"
+        old_run = old / "old_run"
+        old_run.mkdir(parents=True)
+        (old_run / "state.json").write_text("{}", encoding="utf-8")
+        (self.root / ".review-root").write_text(str(old), encoding="utf-8")
+        with patch.object(review_flow, "__file__", str(self.root / "pipeline" / "review_flow.py")), \
+                patch.object(review_flow, "_ROOT_CACHE", None), \
+                patch.object(review_flow, "_ffmpeg_can_write", return_value=True), \
+                patch.dict(os.environ, {"DSH_AI_VIDEO_REVIEW_ROOT": str(new)}):
+            self.assertEqual(review_flow.run_dir("new_run").parent, new)
+            self.assertEqual(review_flow.run_dir("old_run"), old_run)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
