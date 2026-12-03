@@ -1,8 +1,8 @@
-﻿{
+{
   "name": "dsh-ai-video-commentary",
   "version": "0.2.0",
   "private": true,
-  "description": "AI 鏅鸿兘瑙嗛瑙ｈ 鈥?DSH 宸ヤ綔鍙版彃浠讹細绱犳潗杞啓 鈫?AI 瑙ｈ鏂囨 鈫?閰嶉煶/瀛楀箷/BGM 鈫?鑷姩鍖归厤 鈫?鎴愮墖锛堟湰鍦扮绾匡紝LLM 璧?DSH 鏈湴缃戝叧锛?,
+  "description": "AI 智能视频解说 — DSH 工作台插件：素材转写 → AI 解说文案 → 配音/字幕/BGM → 自动匹配 → 成片（本地管线，LLM 走 DSH 本地网关）",
   "type": "module",
   "main": "dsh/index.js",
   "exports": {
